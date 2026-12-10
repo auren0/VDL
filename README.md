@@ -40,19 +40,15 @@ vdl https://youtu.be/VIDEO
 ### Linux / macOS
 
 ```bash
-bash install.sh
-./vdl.sh "https://youtu.be/VIDEO"
-```
-
-Глобальная команда `vdl` (опционально):
-
-```bash
-source .venv/bin/activate
+./install.sh
 vdl "https://youtu.be/VIDEO"
-
-# либо создать ссылку в ~/.local/bin:
-bash install.sh --link
 ```
+
+Установщик создаёт ссылку `~/.local/bin/vdl`, поэтому команда `vdl` работает из
+любой папки без активации venv. Повторный запуск безопасен; чужой файл
+`~/.local/bin/vdl` не перезаписывается. Если `~/.local/bin` нет в `PATH`,
+установщик покажет команду для вашей оболочки. Если перенесёте папку проекта,
+удалите `.venv` и старую ссылку и запустите установку снова.
 
 Если `python3 -m venv` падает в Debian/Ubuntu:
 

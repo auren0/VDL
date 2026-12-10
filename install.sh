@@ -24,18 +24,39 @@ echo "Installing dependencies..."
 
 chmod +x vdl.sh 2>/dev/null || true
 
+# Global 'vdl' command: symlink into ~/.local/bin, never replacing anything else.
+BIN_DIR="$HOME/.local/bin"
+LINK="$BIN_DIR/vdl"
+TARGET="$PWD/.venv/bin/vdl"
+
+mkdir -p "$BIN_DIR"
+if [[ -L "$LINK" && "$(readlink "$LINK")" == "$TARGET" ]]; then
+    linked=1
+elif [[ -e "$LINK" || -L "$LINK" ]]; then
+    linked=0
+    echo "Warning: $LINK already exists and is not our symlink; leaving it untouched." >&2
+else
+    ln -s "$TARGET" "$LINK"
+    linked=1
+fi
+
 echo
-echo "Done. Try it:"
-echo "  ./vdl.sh https://youtu.be/VIDEO"
-echo
-echo "For a global 'vdl' command:"
-echo "  source .venv/bin/activate"
+if (( ! linked )); then
+    echo "Done, but the global 'vdl' command was not installed. Run it with:"
+    echo "  $PWD/vdl.sh https://youtu.be/VIDEO"
+    echo "To install it, remove or rename $LINK and re-run ./install.sh"
+    exit 0
+fi
+
+echo "Done. From any directory:"
 echo "  vdl https://youtu.be/VIDEO"
 
-if [[ "${1:-}" == "--link" ]]; then
-    mkdir -p "$HOME/.local/bin"
-    ln -sf "$PWD/.venv/bin/vdl" "$HOME/.local/bin/vdl"
+if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
     echo
-    echo "Linked: $HOME/.local/bin/vdl"
-    echo "Make sure ~/.local/bin is in your PATH."
+    echo "$BIN_DIR is not in your PATH. Add it with:"
+    case "$(basename -- "${SHELL:-bash}")" in
+        fish) echo '  fish_add_path ~/.local/bin' ;;
+        zsh)  echo "  echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.zshrc && source ~/.zshrc" ;;
+        *)    echo "  echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.bashrc && source ~/.bashrc" ;;
+    esac
 fi
